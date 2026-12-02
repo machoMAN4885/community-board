@@ -11,7 +11,7 @@ from sqlmodel import Session, select
 
 from .models import Event, Member
 
-# (actor_id, payload, 가족 전체 id 목록) -> 알림 받을 사람 id 목록
+# (actor_id, payload, 전체 멤버 id 목록) -> 알림 받을 사람 id 목록
 Rule = Callable[[str, dict, list[str]], list[str]]
 
 
@@ -29,19 +29,29 @@ def to_field(field: str) -> Rule:
     return rule
 
 
+def to_list_field(field: str) -> Rule:
+    """payload[field]에 담긴 id 목록 전체에게. 본인이면 빼고."""
+
+    def rule(actor: str, payload: dict, members: list[str]) -> list[str]:
+        targets = payload.get(field) or []
+        return [t for t in targets if t != actor]
+
+    return rule
+
+
 def nobody(actor: str, payload: dict, members: list[str]) -> list[str]:
     return []
 
 
 RULES: dict[str, Rule] = {
-    "request.created": everyone_else,
-    "request.claimed": to_field("requester_id"),
-    "request.completed": to_field("requester_id"),
-    "request.deleted": nobody,
-    "goal.created": nobody,
-    "goal.updated": nobody,
-    "goal.cheered": to_field("owner_id"),
-    "retro.started": everyone_else,
+    "meetup.proposed": everyone_else,
+    "meetup.joined": to_field("proposer_id"),
+    "meetup.confirmed": to_list_field("joined"),
+    "meetup.updated": nobody,
+    "schedule.created": everyone_else,
+    "schedule.updated": nobody,
+    "schedule.deleted": nobody,
+    "retro.started": to_list_field("joined"),
     "retro.completed": nobody,
 }
 

@@ -3,7 +3,7 @@
   --bg:#F2F4F6; --surface:#FFFFFF; --sunk:#F2F4F6; --ink:#191F28; --ink2:#4E5968; --muted:#8B95A1; --line:#E5E8EB;
   --accent:#3182F6; --accent-ink:#FFFFFF; --accent-soft:#E8F3FF; --accent-press:#1B64DA;
   --need:#F04452; --need-soft:#FFEEEE; --want:#7B61FF; --want-soft:#F1EEFF; --ok:#03B26C; --ok-soft:#E5F8EF;
-  --m-dad:#3182F6; --m-mom:#F04452; --m-me:#03B26C; --m-sib:#FFB331;
+  --m-1:#3182F6; --m-2:#F04452; --m-3:#03B26C; --m-4:#FFB331; --m-5:#7B61FF;
   --shadow:0 -4px 24px rgba(0,0,0,.06);
   --f-body:"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
@@ -11,13 +11,13 @@
   --bg:#101013; --surface:#1E1E24; --sunk:#2C2C35; --ink:#F2F2F4; --ink2:#C3C3C6; --muted:#7E7E87; --line:#2C2C35;
   --accent:#3485FA; --accent-ink:#FFFFFF; --accent-soft:#1A2A45; --accent-press:#5C9DFB;
   --need:#FF6B76; --need-soft:#3A1E22; --want:#9E8CFF; --want-soft:#2A2545; --ok:#2FCB88; --ok-soft:#173326;
-  --m-dad:#5C9DFB; --m-mom:#FF6B76; --m-me:#2FCB88; --m-sib:#FFC35A;
+  --m-1:#5C9DFB; --m-2:#FF6B76; --m-3:#2FCB88; --m-4:#FFC35A; --m-5:#9E8CFF;
   --shadow:0 -4px 24px rgba(0,0,0,.4); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#101013; --surface:#1E1E24; --sunk:#2C2C35; --ink:#F2F2F4; --ink2:#C3C3C6; --muted:#7E7E87; --line:#2C2C35;
   --accent:#3485FA; --accent-ink:#FFFFFF; --accent-soft:#1A2A45; --accent-press:#5C9DFB;
   --need:#FF6B76; --need-soft:#3A1E22; --want:#9E8CFF; --want-soft:#2A2545; --ok:#2FCB88; --ok-soft:#173326;
-  --m-dad:#5C9DFB; --m-mom:#FF6B76; --m-me:#2FCB88; --m-sib:#FFC35A;
+  --m-1:#5C9DFB; --m-2:#FF6B76; --m-3:#2FCB88; --m-4:#FFC35A; --m-5:#9E8CFF;
   --shadow:0 -4px 24px rgba(0,0,0,.4); color-scheme:dark}
 
 *{box-sizing:border-box}

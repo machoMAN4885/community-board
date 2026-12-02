@@ -12,7 +12,7 @@ from sqlmodel import Session
 from . import config
 from .db import engine, init_db
 from .notifier import run_worker
-from .routers import common, goals, push, requests, retros
+from .routers import common, meetups, push, retros, schedules
 from .seed import seed
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
@@ -37,9 +37,9 @@ async def lifespan(app: FastAPI):
         await task
 
 
-app = FastAPI(title="우리집 보드 API", lifespan=lifespan)
+app = FastAPI(title="우리 모임 보드 API", lifespan=lifespan)
 
-for r in (common.router, requests.router, goals.router, retros.router, push.router):
+for r in (common.router, schedules.router, meetups.router, retros.router, push.router):
     app.include_router(r)
 
 # 프론트(frontend/)를 같은 서버에서 제공 → CORS 설정 불필요

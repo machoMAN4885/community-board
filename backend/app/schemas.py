@@ -1,10 +1,10 @@
 """API 입력/출력 형식."""
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
-from .models import RequestStatus, RequestType, RetroResult
+from .models import MeetupStatus, RetroResult
 
 
 class UTCModel(BaseModel):
@@ -25,96 +25,66 @@ class MemberOut(BaseModel):
     color: str
 
 
-class LocationOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    name: str
-
-
 class Bootstrap(BaseModel):
     members: list[MemberOut]
-    locations: list[LocationOut]
     push_public_key: str
 
 
-# ---- 장보기 ----
-class RequestCreate(BaseModel):
-    item: str = Field(min_length=1, max_length=60)
-    location_id: int
-    type: RequestType
+# ---- 캘린더 ----
+class ScheduleCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=60)
+    date: date
+    time: Optional[str] = Field(default=None, max_length=5)  # "HH:MM"
+    member_id: Optional[str] = None  # None이면 전체 일정
 
 
-class RequestOut(UTCModel):
+class ScheduleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: int
-    item: str
-    location_id: int
-    type: RequestType
-    status: RequestStatus
-    requester_id: str
-    assignee_id: Optional[str]
-    created_at: datetime
-    completed_at: Optional[datetime]
-
-
-# ---- 목표 ----
-class GoalCreate(BaseModel):
-    year: int = Field(ge=2000, le=2100)
-    month: int = Field(ge=1, le=12)
-    title: str = Field(min_length=1, max_length=80)
-    yearly_title: str = Field(default="", max_length=80)
-
-
-class GoalUpdate(BaseModel):
-    title: Optional[str] = Field(default=None, min_length=1, max_length=80)
-    progress: Optional[int] = Field(default=None, ge=0, le=100)
-    memo: Optional[str] = Field(default=None, max_length=120)
-
-
-class GoalOut(BaseModel):
-    id: int
-    member_id: str
-    year: int
-    month: int
     title: str
-    yearly_title: str
-    progress: int
+    date: date
+    time: Optional[str]
+    member_id: Optional[str]
+    created_by: str
+    meetup_id: Optional[int]
+
+
+# ---- 모이자 ----
+class MeetupCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=60)
+    memo: str = Field(default="", max_length=200)
+    proposed_date: Optional[date] = None
+
+
+class MeetupConfirm(BaseModel):
+    proposed_date: date
+
+
+class MeetupOut(BaseModel):
+    id: int
+    title: str
     memo: str
-    cheers: list[str]
+    proposed_date: Optional[date]
+    status: MeetupStatus
+    proposer_id: str
+    joined: list[str]
 
 
-class CheerOut(BaseModel):
-    cheered: bool
-    count: int
-
-
-# ---- 회고 ----
-class RetroStart(BaseModel):
-    year: int
-    month: int = Field(ge=1, le=12)
-
-
+# ---- 모임 소감 ----
 class RetroEntryIn(BaseModel):
-    member_id: str
     result: RetroResult
     comment: str = Field(default="", max_length=120)
 
 
-class RetroSave(BaseModel):
-    year: int
-    month: int = Field(ge=1, le=12)
-    entries: list[RetroEntryIn] = Field(min_length=1)
-
-
 class RetroEntryOut(BaseModel):
     member_id: str
-    goal_title: str
     result: RetroResult
     comment: str
 
 
-class RetroMonthOut(BaseModel):
-    year: int
-    month: int
+class RetroMeetupOut(BaseModel):
+    meetup_id: int
+    meetup_title: str
     entries: list[RetroEntryOut]
 
 

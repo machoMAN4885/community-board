@@ -4,82 +4,67 @@ from sqlmodel import Session, select
 from ..auth import current_member, require_family
 from ..db import get_session
 from ..events import emit
-from ..models import Goal, Member, RetroEntry
-from ..schemas import RetroMonthOut, RetroSave, RetroStart
+from ..models import Join, Meetup, MeetupStatus, Member, RetroEntry
+from ..schemas import RetroEntryIn, RetroMeetupOut
 
-router = APIRouter(prefix="/api/retros", tags=["회고"])
+router = APIRouter(prefix="/api/retros", tags=["모임 소감"])
 
 
-def _month_out(session: Session, year: int, month: int) -> RetroMonthOut:
-    rows = session.exec(
-        select(RetroEntry, Member)
-        .join(Member, Member.id == RetroEntry.member_id)
-        .where(RetroEntry.year == year, RetroEntry.month == month)
-        .order_by(Member.sort_order)
-    ).all()
-    return RetroMonthOut(
-        year=year,
-        month=month,
-        entries=[
-            {"member_id": e.member_id, "goal_title": e.goal_title, "result": e.result, "comment": e.comment}
-            for e, _ in rows
-        ],
+def _out(session: Session, meetup: Meetup) -> RetroMeetupOut:
+    rows = session.exec(select(RetroEntry).where(RetroEntry.meetup_id == meetup.id)).all()
+    return RetroMeetupOut(
+        meetup_id=meetup.id,
+        meetup_title=meetup.title,
+        entries=[{"member_id": e.member_id, "result": e.result, "comment": e.comment} for e in rows],
     )
 
 
-@router.get("", response_model=list[RetroMonthOut], dependencies=[Depends(require_family)])
+@router.get("", response_model=list[RetroMeetupOut], dependencies=[Depends(require_family)])
 def list_retros(session: Session = Depends(get_session)):
-    """지난 회고 아카이브, 최근 달부터."""
-    months = session.exec(
-        select(RetroEntry.year, RetroEntry.month).distinct().order_by(RetroEntry.year.desc(), RetroEntry.month.desc())
-    ).all()
-    return [_month_out(session, y, m) for y, m in months]
+    """소감이 하나라도 달린 모임 목록, 최근 모임부터."""
+    meetup_ids = session.exec(select(RetroEntry.meetup_id).distinct()).all()
+    meetups = session.exec(select(Meetup).where(Meetup.id.in_(meetup_ids)).order_by(Meetup.id.desc())).all()
+    return [_out(session, m) for m in meetups]
 
 
-@router.post("/start", status_code=status.HTTP_204_NO_CONTENT)
+@router.post("/{meetup_id}/start", status_code=status.HTTP_204_NO_CONTENT)
 def start_retro(
-    body: RetroStart,
+    meetup_id: int,
     response: Response,
     me: Member = Depends(current_member),
     session: Session = Depends(get_session),
 ):
-    """외식 자리에서 회고 시작 → 다른 가족에게 알림."""
-    emit(session, "retro.started", me.id, {"year": body.year, "month": body.month}, response)
+    """모임이 끝난 뒤 소감 남기기 시작 → 참여자들에게 알림."""
+    meetup = session.get(Meetup, meetup_id)
+    if meetup is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "모임을 찾을 수 없어요.")
+    meetup.status = MeetupStatus.done
+    session.add(meetup)
+    joined = list(session.exec(select(Join.member_id).where(Join.meetup_id == meetup_id)).all())
+    emit(session, "retro.started", me.id, {"meetup_id": meetup_id, "title": meetup.title, "joined": joined}, response)
     session.commit()
 
 
-@router.post("", response_model=RetroMonthOut)
+@router.post("/{meetup_id}", response_model=RetroMeetupOut)
 def save_retro(
-    body: RetroSave,
+    meetup_id: int,
+    body: RetroEntryIn,
     response: Response,
     me: Member = Depends(current_member),
     session: Session = Depends(get_session),
 ):
-    """회고 결과 저장. 같은 달을 다시 저장하면 덮어씀."""
-    for entry in body.entries:
-        if session.get(Member, entry.member_id) is None:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, f"없는 가족이에요: {entry.member_id}")
-        goal = session.exec(
-            select(Goal).where(Goal.member_id == entry.member_id, Goal.year == body.year, Goal.month == body.month)
-        ).first()
-        row = session.exec(
-            select(RetroEntry).where(
-                RetroEntry.year == body.year, RetroEntry.month == body.month, RetroEntry.member_id == entry.member_id
-            )
-        ).first() or RetroEntry(year=body.year, month=body.month, member_id=entry.member_id, result=entry.result)
-        row.goal_id = goal.id if goal else None
-        row.goal_title = goal.title if goal else ""
-        row.result = entry.result
-        row.comment = entry.comment.strip()
-        session.add(row)
+    """내 소감 저장. 다시 저장하면 덮어씀."""
+    meetup = session.get(Meetup, meetup_id)
+    if meetup is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "모임을 찾을 수 없어요.")
 
-    achieved = sum(1 for e in body.entries if e.result.value == "ok")
-    emit(
-        session,
-        "retro.completed",
-        me.id,
-        {"year": body.year, "month": body.month, "achieved": achieved, "total": len(body.entries)},
-        response,
-    )
+    row = session.exec(
+        select(RetroEntry).where(RetroEntry.meetup_id == meetup_id, RetroEntry.member_id == me.id)
+    ).first() or RetroEntry(meetup_id=meetup_id, member_id=me.id, result=body.result)
+    row.result = body.result
+    row.comment = body.comment.strip()
+    session.add(row)
+
+    emit(session, "retro.completed", me.id, {"meetup_id": meetup_id, "title": meetup.title}, response)
     session.commit()
-    return _month_out(session, body.year, body.month)
+    return _out(session, meetup)

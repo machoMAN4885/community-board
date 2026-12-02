@@ -1,7 +1,7 @@
 """이벤트 → 알림 문구."""
 from .models import Event
 
-TYPE_LABEL = {"need": "떨어졌어요", "want": "먹고 싶어요"}
+RESULT_LABEL = {"good": "좋았어요", "meh": "그냥그랬어요", "again": "다음에 또"}
 
 
 def iga(name: str) -> str:
@@ -12,16 +12,17 @@ def iga(name: str) -> str:
 
 def render(event: Event, names: dict[str, str]) -> tuple[str, str]:
     p = event.payload or {}
-    who = names.get(event.actor_id, "가족")
+    who = names.get(event.actor_id, "누군가")
     n = event.name
-    if n == "request.created":
-        return "🧺 장보기 요청", f"{who}: {p.get('location', '')} {p.get('item', '')} {TYPE_LABEL.get(p.get('type'), '')}".strip()
-    if n == "request.claimed":
-        return "🛒 내가 살게", f"{who}{iga(who)} {p.get('item', '')} 사기로 했어요"
-    if n == "request.completed":
-        return "✅ 샀어요", f"{who}{iga(who)} {p.get('item', '')} 샀어요"
-    if n == "goal.cheered":
-        return "👏 응원", f"{who}{iga(who)} \"{p.get('title', '')}\" 목표를 응원해요"
+    if n == "meetup.proposed":
+        return "📣 모이자 제안", f"{who}: \"{p.get('title', '')}\""
+    if n == "meetup.joined":
+        return "🙋 참여 의사", f"{who}{iga(who)} \"{p.get('title', '')}\" 모임에 간대요"
+    if n == "meetup.confirmed":
+        date = p.get("proposed_date", "")
+        return "✅ 모임 확정", f"\"{p.get('title', '')}\" {date}로 확정됐어요"
+    if n == "schedule.created":
+        return "🗓️ 새 일정", f"{who}{iga(who)} 일정을 등록했어요: {p.get('title', '')}"
     if n == "retro.started":
-        return "🍽️ 월말 회고", f"{who}{iga(who)} {p.get('month', '')}월 회고를 시작했어요"
-    return "우리집 보드", n
+        return "💬 모임 소감", f"{who}{iga(who)} \"{p.get('title', '')}\" 소감을 남겨달래요"
+    return "우리 모임 보드", n

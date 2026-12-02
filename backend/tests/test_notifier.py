@@ -14,11 +14,11 @@ class FakeSender:
 
 
 def test_worker_delivers_once(client, session):
-    client.post("/api/requests", json={"item": "우유", "location_id": 2, "type": "need"}, headers=as_("sib"))
+    client.post("/api/meetups", json={"title": "치킨 먹자"}, headers=as_("m1"))
     sender = FakeSender()
     assert deliver_pending(session, sender) == 1
-    assert sorted(s[0] for s in sender.sent) == ["dad", "me", "mom"]
-    assert "우유" in sender.sent[0][2]
+    assert sorted(s[0] for s in sender.sent) == ["m2", "m3", "m4", "m5"]
+    assert "치킨 먹자" in sender.sent[0][2]
     # 두 번 보내지 않음
     assert deliver_pending(session, FakeSender()) == 0
     ev = session.exec(select(Event)).one()
@@ -26,6 +26,6 @@ def test_worker_delivers_once(client, session):
 
 
 def test_events_endpoint(client):
-    client.post("/api/requests", json={"item": "우유", "location_id": 2, "type": "need"}, headers=as_("sib"))
-    evs = client.get("/api/events", headers=as_("me")).json()
-    assert evs[0]["name"] == "request.created" and evs[0]["actor_id"] == "sib"
+    client.post("/api/meetups", json={"title": "치킨 먹자"}, headers=as_("m1"))
+    evs = client.get("/api/events", headers=as_("m2")).json()
+    assert evs[0]["name"] == "meetup.proposed" and evs[0]["actor_id"] == "m1"
