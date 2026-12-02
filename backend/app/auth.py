@@ -35,7 +35,7 @@ def require_family(request: Request, x_family_token: str = Header(default="")) -
     if x_family_token != config.FAMILY_TOKEN:
         count += 1
         _fails[key] = (count, now + LOCK_SECONDS if count >= MAX_FAILS else 0.0)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "가족 비밀번호가 맞지 않아요. 단톡방 링크로 다시 들어오거나 비밀번호를 입력해 주세요.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "모임 비밀번호가 맞지 않아요. 단톡방 링크로 다시 들어오거나 비밀번호를 입력해 주세요.")
 
     if key in _fails:
         del _fails[key]  # 맞히면 기록 초기화
