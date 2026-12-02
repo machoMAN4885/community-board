@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F6">
+<title>우리집 보드</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="home">
+      <h1>우리집 보드</h1>
+      <p id="subtitle">가족 4명</p>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn-log" id="btnLog" type="button" hidden>이벤트</button>
+      <button class="chip-me" id="btnMe" type="button" aria-label="내 설정" hidden></button>
+    </div>
+  </header>
+  <main id="view"><div class="loading">불러오는 중…</div></main>
+</div>
+
+<nav class="tabs" aria-label="화면" id="tabs" hidden>
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="shop" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+      장보기
+    </button>
+    <button class="tab" role="tab" data-tab="goal" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>
+      이번 달 목표
+    </button>
+    <button class="tab" role="tab" data-tab="retro" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 11h16"/><path d="M6 11v7M18 11v7"/><path d="M9 4v4M12 4v4M15 4v4"/></svg>
+      월말 회고
+    </button>
+  </div>
+</nav>
+
+<div id="layer"></div>
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

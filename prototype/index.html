@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>우리집 보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 토스식 한 손 화면. 회색 바탕 위 흰 카드 묶음, 큰 굵은 제목, 파란 포인트 하나, 하단 탭 고정 */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --sunk:#F2F4F6; --ink:#191F28; --ink2:#4E5968; --muted:#8B95A1; --line:#E5E8EB;
+  --accent:#3182F6; --accent-ink:#FFFFFF; --accent-soft:#E8F3FF; --accent-press:#1B64DA;
+  --need:#F04452; --need-soft:#FFEEEE; --want:#7B61FF; --want-soft:#F1EEFF; --ok:#03B26C; --ok-soft:#E5F8EF;
+  --m-dad:#3182F6; --m-mom:#F04452; --m-me:#03B26C; --m-sib:#FFB331;
+  --shadow:0 -4px 24px rgba(0,0,0,.06);
+  --f-body:"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101013; --surface:#1E1E24; --sunk:#2C2C35; --ink:#F2F2F4; --ink2:#C3C3C6; --muted:#7E7E87; --line:#2C2C35;
+  --accent:#3485FA; --accent-ink:#FFFFFF; --accent-soft:#1A2A45; --accent-press:#5C9DFB;
+  --need:#FF6B76; --need-soft:#3A1E22; --want:#9E8CFF; --want-soft:#2A2545; --ok:#2FCB88; --ok-soft:#173326;
+  --m-dad:#5C9DFB; --m-mom:#FF6B76; --m-me:#2FCB88; --m-sib:#FFC35A;
+  --shadow:0 -4px 24px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101013; --surface:#1E1E24; --sunk:#2C2C35; --ink:#F2F2F4; --ink2:#C3C3C6; --muted:#7E7E87; --line:#2C2C35;
+  --accent:#3485FA; --accent-ink:#FFFFFF; --accent-soft:#1A2A45; --accent-press:#5C9DFB;
+  --need:#FF6B76; --need-soft:#3A1E22; --want:#9E8CFF; --want-soft:#2A2545; --ok:#2FCB88; --ok-soft:#173326;
+  --m-dad:#5C9DFB; --m-mom:#FF6B76; --m-me:#2FCB88; --m-sib:#FFC35A;
+  --shadow:0 -4px 24px rgba(0,0,0,.4); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;letter-spacing:-0.01em;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;transition:transform .1s, background .15s}
+button:active:not(:disabled){transform:scale(.97)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:480px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:20px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 20px}
+.home h1{font-size:26px;font-weight:700;margin:0;line-height:1.3;letter-spacing:-0.03em}
+.home p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.chip-me{display:flex;align-items:center;gap:6px;border:0;background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:15px}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex:none}
+.btn-log{border:0;background:var(--surface);border-radius:999px;padding:8px 12px;font-size:13px;color:var(--ink2);font-weight:500;font-variant-numeric:tabular-nums}
+.btn-log b{color:var(--accent)}
+
+.section-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:28px 0 10px;padding:0 4px}
+.section-hd h2{font-size:20px;color:var(--ink);margin:0;font-weight:700;letter-spacing:-0.02em}
+.row-gap{display:flex;gap:8px;flex-wrap:wrap}
+.filter{border:0;background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;color:var(--ink2)}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:700}
+.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:700;font-size:16px}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover:not(:disabled){background:var(--accent-press)}
+.btn-ghost{background:var(--sunk);color:var(--ink2)}
+.surface-ghost{background:var(--accent-soft);color:var(--accent)}
+.btn-sm{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* 장보기 */
+.loc{background:var(--surface);border-radius:22px;padding:8px 20px;margin-bottom:12px}
+.loc-name{font-size:14px;color:var(--muted);font-weight:500;padding:12px 0 4px}
+.item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 0}
+.item-main{min-width:0}
+.item-title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:-0.02em}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.tag.need{color:var(--need);background:var(--need-soft)}
+.tag.want{color:var(--want);background:var(--want-soft)}
+.item-meta{font-size:14px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
+.item .btn-primary.btn-sm{background:var(--accent-soft);color:var(--accent)}
+.done-list{margin-top:12px;background:var(--surface);border-radius:22px;padding:4px 20px}
+.done-list summary{font-size:15px;color:var(--ink2);cursor:pointer;padding:14px 0;font-weight:500}
+.done-item{font-size:15px;color:var(--muted);padding:6px 0 10px;text-decoration:line-through}
+.empty{background:var(--surface);border-radius:22px;padding:28px 20px;color:var(--muted);text-align:center;font-size:15px}
+.btn-add{width:100%;margin-top:4px}
+
+/* 목표 */
+.dday{background:var(--surface);color:var(--ink);border-radius:22px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dday .k{font-size:14px;color:var(--muted)}
+.dday .v{font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.dday strong{font-size:28px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-0.03em}
+.goal{background:var(--surface);border-radius:22px;padding:20px;margin-bottom:12px}
+.goal-hd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.goal-who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.goal-yearly{font-size:13px;color:var(--muted)}
+.goal-title{font-size:22px;font-weight:700;margin:12px 0 14px;line-height:1.35;letter-spacing:-0.03em}
+.bar{height:10px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mc);border-radius:99px;transition:width .25s}
+.goal-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--ink2);font-weight:700;font-variant-numeric:tabular-nums}
+.goal-memo{font-size:15px;margin-top:12px;color:var(--ink2);background:var(--sunk);border-radius:12px;padding:10px 12px}
+.cheer{border:0;background:var(--sunk);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;color:var(--ink2)}
+.cheer[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.mine-edit{margin-top:16px;display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.field{width:100%;border:0;background:var(--sunk);border-radius:12px;padding:14px 14px;font-size:16px}
+.field::placeholder{color:var(--muted)}
+
+/* 회고 */
+.retro-card{background:var(--surface);border-radius:24px;padding:24px 20px}
+.retro-step{font-size:14px;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.retro-name{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:14px;font-size:17px}
+.retro-name .dot{width:32px;height:32px;font-size:14px}
+.retro-goal{font-size:28px;font-weight:700;line-height:1.3;margin:12px 0 6px;letter-spacing:-0.03em;text-wrap:balance}
+.result-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 12px}
+.ropt{border:0;background:var(--sunk);border-radius:16px;padding:16px 4px;font-weight:700;font-size:15px;display:grid;gap:4px;justify-items:center;color:var(--ink2)}
+.ropt span{font-size:26px}
+.ropt[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.arch{background:var(--surface);border-radius:22px;padding:8px 20px;margin-bottom:12px}
+.arch-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;font-size:16px;font-weight:500}
+.arch-row small{display:block;color:var(--muted);font-size:14px;font-weight:400}
+.res{font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--sunk);color:var(--ink2);white-space:nowrap}
+.res.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* 하단 탭 */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);box-shadow:var(--shadow);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:5;border-radius:20px 20px 0 0}
+.tabs-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tab{background:none;border:0;padding:12px 0 14px;font-size:12px;color:var(--muted);display:grid;justify-items:center;gap:4px;font-weight:500}
+.tab svg{width:24px;height:24px}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700}
+.tab[aria-selected="true"] svg{color:var(--accent)}
+
+/* 시트 */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:28px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 16px;font-size:22px;font-weight:700;letter-spacing:-0.03em}
+.sheet label.lbl{display:block;font-size:14px;color:var(--ink2);font-weight:500;margin:18px 0 8px}
+.pick{border:0;background:var(--sunk);border-radius:999px;padding:9px 15px;font-size:15px;font-weight:500;color:var(--ink2)}
+.pick[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.sheet-actions{display:flex;gap:8px;margin-top:24px}
+.sheet-actions .btn{flex:1}
+.sheet-actions .btn-ghost{flex:0 0 32%}
+.who-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.who{border:0;background:var(--sunk);border-radius:18px;padding:18px 16px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.who[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.who .dot{width:34px;height:34px;font-size:14px}
+
+/* 공유 미리보기 */
+.share-card{border-radius:18px;overflow:hidden;background:var(--sunk)}
+.share-card .sc-top{background:var(--accent);color:var(--accent-ink);padding:14px 16px;font-size:17px;font-weight:700}
+.share-card pre{margin:0;padding:14px 16px;white-space:pre-wrap;font-family:var(--f-body);font-size:15px;line-height:1.65;color:var(--ink)}
+.share-card .sc-link{border-top:1px solid var(--line);padding:12px 16px;font-size:14px;font-weight:700;color:var(--accent);text-align:center}
+.note{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.55}
+
+/* 이벤트 로그 */
+.ev{padding:14px 0;font-size:15px;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev-hd{display:flex;justify-content:space-between;gap:8px}
+.ev code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--accent);font-weight:600;word-break:break-all}
+.ev time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;flex:none}
+.ev-to{color:var(--muted);font-size:14px;margin-top:2px}
+.ev-to b{color:var(--ink);font-weight:700}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(25,31,40,.92);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;z-index:30;max-width:calc(100% - 40px);transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="home">
+      <h1>우리집 보드</h1>
+      <p>새열네 가족 4명</p>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn-log" id="btnLog" type="button">이벤트 <b id="evCount">0</b></button>
+      <button class="chip-me" id="btnMe" type="button" aria-label="사용자 바꾸기"></button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" aria-label="화면">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="shop" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg>
+      장보기
+    </button>
+    <button class="tab" role="tab" data-tab="goal" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>
+      이번 달 목표
+    </button>
+    <button class="tab" role="tab" data-tab="retro" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 11h16"/><path d="M6 11v7M18 11v7"/><path d="M9 4v4M12 4v4M15 4v4"/></svg>
+      월말 회고
+    </button>
+  </div>
+</nav>
+
+<div id="layer"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const MEMBERS=[
+  {id:'dad',name:'아빠',c:'--m-dad'},
+  {id:'mom',name:'엄마',c:'--m-mom'},
+  {id:'me', name:'새열',c:'--m-me'},
+  {id:'sib',name:'동생',c:'--m-sib'},
+];
+const LOCS=['주방','냉장고','화장실1','화장실2','세탁실'];
+const RETRO_DATE=new Date(2026,10,28); // 11월 마지막 토요일 외식
+const MONTH_LABEL='2026년 11월';
+
+let state={
+  tab:'shop', me:'me', filter:'all',
+  requests:[
+    {id:1,item:'두루마리 휴지',loc:'화장실1',type:'need',status:'open',by:'mom',assignee:null,at:'어제 21:10'},
+    {id:2,item:'식용유',loc:'주방',type:'need',status:'claimed',by:'mom',assignee:'dad',at:'오늘 08:02'},
+    {id:3,item:'우유 2팩',loc:'냉장고',type:'need',status:'open',by:'sib',assignee:null,at:'오늘 07:40'},
+    {id:4,item:'떡볶이 밀키트',loc:'냉장고',type:'want',status:'open',by:'sib',assignee:null,at:'오늘 12:15'},
+    {id:5,item:'섬유유연제',loc:'세탁실',type:'need',status:'done',by:'dad',assignee:'me',at:'11/03'},
+  ],
+  goals:[
+    {id:1,member:'dad',yearly:'올해 등산 12번',title:'관악산 2번 오르기',progress:50,memo:'첫 번째 완료',cheers:['mom']},
+    {id:2,member:'mom',yearly:'책 24권 읽기',title:'책 2권 읽기',progress:50,memo:'1권 끝, 2권째 절반',cheers:[]},
+    {id:3,member:'me',yearly:'자격증 2개',title:'정보처리기사 필기',progress:60,memo:'기출 3회차까지 풀었음',cheers:['dad','mom']},
+    {id:4,member:'sib',yearly:'영어 회화 늘리기',title:'전화영어 12회',progress:25,memo:'',cheers:[]},
+  ],
+  retro:null,
+  archive:[
+    {month:'2026년 10월',rows:[
+      {member:'dad',title:'주말 등산 2번',result:'ok',comment:'단풍 보고 옴'},
+      {member:'mom',title:'책 2권 읽기',result:'half',comment:'1권만'},
+      {member:'me',title:'토익 800 넘기기',result:'ok',comment:'815점'},
+      {member:'sib',title:'방 정리',result:'next',comment:'다음 달엔 진짜'},
+    ]}
+  ],
+  events:[], nextId:10,
+};
+try{const saved=localStorage.getItem('fb_me'); if(saved && MEMBERS.some(m=>m.id===saved)) state.me=saved;}catch(e){}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem=id=>MEMBERS.find(m=>m.id===id);
+const dot=id=>{const m=mem(id);return `<span class="dot" style="background:var(${m.c})">${esc(m.name[0])}</span>`};
+const others=()=>MEMBERS.filter(m=>m.id!==state.me).map(m=>m.id);
+const names=ids=>ids.map(i=>mem(i).name).join('·');
+const nowStr=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+/* 이벤트: 모든 상태 변화는 여기를 거침. notify = 알림 받을 사람 (빈 배열이면 조용히 기록만) */
+function emit(name,payload,notify){
+  state.events.unshift({name,actor:state.me,payload,notify,at:nowStr()});
+  $('#evCount').textContent=state.events.length;
+  if(notify.length) toast(`🔔 ${names(notify)}에게 알림 (시뮬레이션)`);
+}
+let tt;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  const m=mem(state.me);
+  $('#btnMe').innerHTML=`${dot(m.id)}${esc(m.name)}`;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===state.tab));
+  $('#view').innerHTML = state.tab==='shop'?viewShop(): state.tab==='goal'?viewGoal():viewRetro();
+}
+
+function viewShop(){
+  const f=state.filter;
+  const active=state.requests.filter(r=>r.status!=='done' && (f==='all'||r.type===f));
+  const done=state.requests.filter(r=>r.status==='done');
+  const byLoc=LOCS.map(l=>[l,active.filter(r=>r.loc===l)]).filter(([,a])=>a.length);
+  const flt=(v,l)=>`<button class="filter" type="button" data-act="filter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`;
+  return `
+  <div class="row-gap" style="justify-content:space-between;align-items:center">
+    <div class="row-gap">${flt('all','전체')}${flt('need','부족해요')}${flt('want','먹고싶어요')}</div>
+    <button class="btn btn-sm surface-ghost" type="button" data-act="share-list">톡방에 공유</button>
+  </div>
+  <div class="section-hd"><h2>사야 할 것 ${active.length}개</h2></div>
+  ${byLoc.length? byLoc.map(([l,a])=>`
+    <div class="loc"><div class="loc-name">${esc(l)}</div>${a.map(itemRow).join('')}</div>`).join('')
+   : `<div class="empty">요청이 없어요. 떨어진 게 생기면 아래 버튼으로 올려주세요.</div>`}
+  <button class="btn btn-primary btn-add" type="button" data-act="add-req">요청 올리기</button>
+  ${done.length?`<details class="done-list"><summary>완료 ${done.length}건</summary>${done.map(r=>`<div class="done-item">${esc(r.item)} · ${esc(mem(r.assignee)?.name||'')}</div>`).join('')}</details>`:''}`;
+}
+function itemRow(r){
+  let action, meta=`${mem(r.by).name} 요청 · ${esc(r.at)}`;
+  if(r.status==='open') action=`<button class="btn btn-primary btn-sm" type="button" data-act="claim" data-id="${r.id}">내가 살게</button>`;
+  else if(r.assignee===state.me) {action=`<button class="btn btn-ghost btn-sm" type="button" data-act="done" data-id="${r.id}">샀어요</button>`; meta=`내가 사기로 함 · ${mem(r.by).name} 요청`;}
+  else {action=`<span class="item-meta">${dot(r.assignee)}</span>`; meta=`${mem(r.assignee).name}가 사기로 함`;}
+  return `<div class="item"><div class="item-main">
+    <div class="item-title">${esc(r.item)} <span class="tag ${r.type}">${r.type==='need'?'부족해요':'먹고싶어요'}</span></div>
+    <div class="item-meta">${meta}</div></div>${action}</div>`;
+}
+
+function dday(){const t=new Date();t.setHours(0,0,0,0);return Math.round((RETRO_DATE-t)/864e5)}
+function viewGoal(){
+  const d=dday();
+  const sorted=[...state.goals].sort((a,b)=>(b.member===state.me)-(a.member===state.me));
+  return `
+  <div class="dday"><div><div class="k">${MONTH_LABEL} 회고 외식</div><div class="v">11월 28일 토요일 저녁</div></div><strong>${d>0?'D-'+d:d===0?'오늘':'지남'}</strong></div>
+  <div class="section-hd"><h2>${MONTH_LABEL} 목표</h2>${state.goals.some(g=>g.member===state.me)?'':`<button class="btn btn-sm surface-ghost" type="button" data-act="add-goal">내 목표 추가</button>`}</div>
+  ${sorted.map(goalCard).join('')}`;
+}
+function goalCard(g){
+  const m=mem(g.member), mine=g.member===state.me, cheered=g.cheers.includes(state.me);
+  return `<div class="goal" style="--mc:var(${m.c})">
+    <div class="goal-hd"><div class="goal-who">${dot(m.id)}${esc(m.name)}${mine?' <span class="goal-yearly">(나)</span>':''}</div><div class="goal-yearly">연간 · ${esc(g.yearly)}</div></div>
+    <div class="goal-title">${esc(g.title)}</div>
+    <div class="bar"><i style="width:${g.progress}%"></i></div>
+    <div class="goal-foot"><span>${g.progress}%</span>
+      ${mine?`<span>👏 ${g.cheers.length}</span>`:`<button class="cheer" type="button" data-act="cheer" data-id="${g.id}" aria-pressed="${cheered}">👏 ${g.cheers.length}</button>`}</div>
+    ${g.memo&&!mine?`<div class="goal-memo">${esc(g.memo)}</div>`:''}
+    ${mine?`<div class="mine-edit">
+      <label for="prog-${g.id}" class="goal-yearly">진행률 바꾸기</label>
+      <input type="range" id="prog-${g.id}" min="0" max="100" step="10" value="${g.progress}" data-act="prog" data-id="${g.id}">
+      <input class="field" id="memo-${g.id}" placeholder="한 줄 메모 (가족에게 보여요)" value="${esc(g.memo)}" data-act="memo" data-id="${g.id}">
+    </div>`:''}
+  </div>`;
+}
+
+const RES={ok:{l:'달성',e:'🎉'},half:{l:'절반',e:'🙂'},next:{l:'다음 달에',e:'🌱'}};
+function viewRetro(){
+  const r=state.retro;
+  if(!r) return `
+    <div class="dday"><div><div class="k">휴대폰 하나로 돌려보세요</div><div class="v">${MONTH_LABEL} 회고</div></div>
+    <button class="btn btn-primary btn-sm" type="button" data-act="retro-start">회고 시작</button></div>
+    <div class="section-hd"><h2>지난 회고</h2></div>
+    ${state.archive.map(a=>`<div class="arch"><div class="loc-name">${esc(a.month)}</div>${a.rows.map(x=>`
+      <div class="arch-row">${dot(x.member)}<div style="min-width:0">${esc(x.title)}<small>${esc(x.comment)}</small></div><span class="res ${x.result==='ok'?'ok':''}">${RES[x.result].e} ${RES[x.result].l}</span></div>`).join('')}</div>`).join('')}`;
+  const g=state.goals[r.idx], m=mem(g.member), cur=r.results[g.member]||{};
+  const last=r.idx===state.goals.length-1;
+  return `
+  <div class="retro-card" style="--mc:var(${m.c})">
+    <div class="retro-step">${r.idx+1} / ${state.goals.length}</div>
+    <div class="retro-name">${dot(m.id)}${esc(m.name)}</div>
+    <div class="retro-goal">${esc(g.title)}</div>
+    <div class="goal-yearly">진행률 ${g.progress}% ${g.memo?'· '+esc(g.memo):''}</div>
+    <div class="result-opts">${Object.entries(RES).map(([k,v])=>`<button class="ropt" type="button" data-act="ropt" data-v="${k}" aria-pressed="${cur.result===k}"><span>${v.e}</span>${v.l}</button>`).join('')}</div>
+    <input class="field" id="rcomment" placeholder="한 줄 코멘트 (선택)" value="${esc(cur.comment||'')}">
+    <div class="sheet-actions">
+      ${r.idx>0?`<button class="btn btn-ghost" type="button" data-act="rprev">이전</button>`:`<button class="btn btn-ghost" type="button" data-act="rcancel">그만하기</button>`}
+      <button class="btn btn-primary" type="button" data-act="${last?'rfinish':'rnext'}" ${cur.result?'':'disabled'}>${last?'회고 마치기':'다음 사람'}</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- 시트 ---------- */
+function openSheet(html){$('#layer').innerHTML=`<div class="scrim" data-act="close-scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`}
+function closeSheet(){$('#layer').innerHTML=''}
+
+function sheetMe(){
+  openSheet(`<h3>누구세요?</h3><div class="who-grid">${MEMBERS.map(m=>`<button class="who" type="button" data-act="pick-me" data-v="${m.id}" aria-pressed="${state.me===m.id}">${dot(m.id)}${esc(m.name)}</button>`).join('')}</div>
+  <p class="note">처음 링크를 열 때 한 번만 고르면 이 휴대폰에 기억돼요.</p>`);
+}
+let draft={loc:'주방',type:'need'};
+function sheetAddReq(){
+  const pick=(k,v,l)=>`<button class="pick" type="button" data-act="draft" data-k="${k}" data-v="${v}" aria-pressed="${draft[k]===v}">${l}</button>`;
+  openSheet(`<h3>요청 올리기</h3>
+    <label class="lbl" for="reqItem">무엇이 필요해요?</label>
+    <input class="field" id="reqItem" placeholder="예: 치약, 계란 한 판" autocomplete="off">
+    <label class="lbl">어디에?</label><div class="row-gap">${LOCS.map(l=>pick('loc',l,l)).join('')}</div>
+    <label class="lbl">종류</label><div class="row-gap">${pick('type','need','부족해요')}${pick('type','want','먹고싶어요')}</div>
+    <div class="sheet-actions"><button class="btn btn-ghost" type="button" data-act="close">취소</button><button class="btn btn-primary" type="button" data-act="submit-req">올리기</button></div>`);
+  setTimeout(()=>$('#reqItem')?.focus(),50);
+}
+function sheetAddGoal(){
+  openSheet(`<h3>${MONTH_LABEL} 내 목표</h3>
+    <label class="lbl" for="gYear">올해 큰 목표</label><input class="field" id="gYear" placeholder="예: 자격증 2개">
+    <label class="lbl" for="gTitle">이번 달 목표</label><input class="field" id="gTitle" placeholder="예: 정보처리기사 필기">
+    <div class="sheet-actions"><button class="btn btn-ghost" type="button" data-act="close">취소</button><button class="btn btn-primary" type="button" data-act="submit-goal">저장</button></div>`);
+}
+function sheetShare(title,body){
+  openSheet(`<h3>톡방에 공유</h3>
+    <div class="share-card"><div class="sc-top">${esc(title)}</div><pre id="shareText">${esc(body)}</pre><div class="sc-link">우리집 보드에서 보기 ›</div></div>
+    <p class="note">실제 앱에서는 이 버튼이 휴대폰 공유창을 열고, 가족 단톡방을 고르면 이 카드가 올라가요. 여기서는 문구를 복사할 수 있어요.</p>
+    <div class="sheet-actions"><button class="btn btn-ghost" type="button" data-act="close">닫기</button><button class="btn btn-primary" type="button" data-act="copy">문구 복사</button></div>`);
+}
+function sheetLog(){
+  openSheet(`<h3>이벤트 로그</h3>
+    <p class="note" style="margin-top:-6px">버튼을 누를 때마다 서버로 갈 이벤트와, 누구에게 알림이 갈지 보여줘요. 이 규칙을 바꿔가며 다듬으면 돼요.</p>
+    ${state.events.length?state.events.map(e=>`<div class="ev"><div class="ev-hd"><code>${esc(e.name)}</code><time>${e.at}</time></div>
+      <div>${esc(mem(e.actor).name)} · ${esc(e.payload)}</div>
+      <div class="ev-to">알림 → ${e.notify.length?`<b>${names(e.notify)}</b>`:'없음 (기록만)'}</div></div>`).join('')
+    :`<div class="empty" style="margin-top:10px">아직 이벤트가 없어요. 장보기에서 "내가 살게"를 눌러보세요.</div>`}
+    <div class="sheet-actions"><button class="btn btn-ghost" type="button" data-act="close">닫기</button></div>`);
+}
+
+function listText(){
+  const open=state.requests.filter(r=>r.status!=='done');
+  return LOCS.map(l=>{const a=open.filter(r=>r.loc===l);return a.length?`[${l}]\n`+a.map(r=>`· ${r.item}${r.assignee?` (${mem(r.assignee).name})`:''}`).join('\n'):''}).filter(Boolean).join('\n')||'필요한 게 없어요';
+}
+
+/* ---------- 이벤트 처리 ---------- */
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab'); if(tab){state.tab=tab.dataset.tab;render();return}
+  if(e.target.closest('#btnMe')) return sheetMe();
+  if(e.target.closest('#btnLog')) return sheetLog();
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const act=el.dataset.act, id=+el.dataset.id;
+  if(act==='close-scrim'){ if(e.target===el) closeSheet(); return }
+  switch(act){
+    case 'close': closeSheet(); break;
+    case 'pick-me': state.me=el.dataset.v; try{localStorage.setItem('fb_me',state.me)}catch(_){}; closeSheet(); render(); break;
+    case 'filter': state.filter=el.dataset.v; render(); break;
+    case 'add-req': draft={loc:'주방',type:'need'}; sheetAddReq(); break;
+    case 'draft': draft[el.dataset.k]=el.dataset.v; el.parentElement.querySelectorAll('.pick').forEach(b=>b.setAttribute('aria-pressed',b===el)); break;
+    case 'submit-req': {
+      const item=$('#reqItem').value.trim(); if(!item){$('#reqItem').focus();return}
+      const r={id:state.nextId++,item,loc:draft.loc,type:draft.type,status:'open',by:state.me,assignee:null,at:'방금'};
+      state.requests.push(r);
+      emit('request.created',`${item} (${draft.loc}, ${draft.type==='need'?'부족해요':'먹고싶어요'})`,others());
+      render();
+      sheetShare(draft.type==='need'?'🧺 장보기 요청':'😋 먹고 싶어요',`${mem(state.me).name}: ${draft.loc} ${item}`);
+      break;}
+    case 'claim': {
+      const r=state.requests.find(x=>x.id===id); r.status='claimed'; r.assignee=state.me;
+      emit('request.claimed',`${r.item} 담당`, r.by===state.me?[]:[r.by]); render(); break;}
+    case 'done': {
+      const r=state.requests.find(x=>x.id===id); r.status='done';
+      emit('request.completed',`${r.item} 구매 완료`, r.by===state.me?[]:[r.by]); render(); break;}
+    case 'share-list': sheetShare('🛒 오늘 장보기 목록',listText()); emit('list.shared','장보기 목록 공유',[]); break;
+    case 'copy': {
+      const txt=$('#shareText').textContent;
+      const ok=()=>{el.textContent='복사됨'};
+      try{navigator.clipboard.writeText(txt).then(ok,()=>selectText())}catch(_){selectText()}
+      break;}
+    case 'cheer': {
+      const g=state.goals.find(x=>x.id===id); const i=g.cheers.indexOf(state.me);
+      if(i>=0){g.cheers.splice(i,1)} else {g.cheers.push(state.me); emit('goal.cheered',`${mem(g.member).name}의 "${g.title}" 응원`,[g.member])}
+      render(); break;}
+    case 'add-goal': sheetAddGoal(); break;
+    case 'submit-goal': {
+      const t=$('#gTitle').value.trim(), y=$('#gYear').value.trim(); if(!t){$('#gTitle').focus();return}
+      state.goals.push({id:state.nextId++,member:state.me,yearly:y||'-',title:t,progress:0,memo:'',cheers:[]});
+      emit('goal.created',t,[]); closeSheet(); render(); break;}
+    case 'retro-start': state.retro={idx:0,results:{}}; emit('retro.started',MONTH_LABEL+' 회고 시작',others()); render(); break;
+    case 'ropt': { const g=state.goals[state.retro.idx]; const c=$('#rcomment').value;
+      state.retro.results[g.member]={result:el.dataset.v,comment:c}; render(); break;}
+    case 'rnext': saveComment(); state.retro.idx++; render(); break;
+    case 'rprev': saveComment(); state.retro.idx--; render(); break;
+    case 'rcancel': state.retro=null; render(); break;
+    case 'rfinish': {
+      saveComment();
+      const rows=state.goals.map(g=>({member:g.member,title:g.title,...(state.retro.results[g.member]||{result:'next',comment:''})}));
+      state.archive.unshift({month:MONTH_LABEL,rows}); state.retro=null;
+      const ok=rows.filter(x=>x.result==='ok').length;
+      emit('retro.completed',`${MONTH_LABEL} · 달성 ${ok}/${rows.length}`,[]);
+      render();
+      sheetShare(`🍽️ ${MONTH_LABEL} 회고`,rows.map(x=>`${RES[x.result].e} ${mem(x.member).name} · ${x.title}${x.comment?` — ${x.comment}`:''}`).join('\n'));
+      break;}
+  }
+});
+function saveComment(){const g=state.goals[state.retro.idx];const r=state.retro.results[g.member];if(r)r.comment=$('#rcomment').value}
+function selectText(){const n=$('#shareText');const s=getSelection();const rg=document.createRange();rg.selectNodeContents(n);s.removeAllRanges();s.addRange(rg)}
+
+document.addEventListener('change',e=>{
+  const el=e.target; const id=+el.dataset.id;
+  if(el.dataset.act==='prog'){const g=state.goals.find(x=>x.id===id); g.progress=+el.value; emit('goal.progress_updated',`${g.title} → ${g.progress}%`,[]); render();}
+  if(el.dataset.act==='memo'){const g=state.goals.find(x=>x.id===id); g.memo=el.value.trim(); emit('goal.memo_updated',g.memo||'(메모 지움)',[]);}
+});
+document.addEventListener('input',e=>{
+  if(e.target.dataset.act==='prog'){const g=state.goals.find(x=>x.id===+e.target.dataset.id); const card=e.target.closest('.goal'); card.querySelector('.bar i').style.width=e.target.value+'%'; card.querySelector('.goal-foot span').textContent=e.target.value+'%';}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet(); if(e.key==='Enter'&&e.target.id==='reqItem')document.querySelector('[data-act="submit-req"]')?.click()});
+
+render();
+</script>
+
+</body>
+</html>
