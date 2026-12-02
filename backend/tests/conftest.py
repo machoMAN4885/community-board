@@ -16,7 +16,13 @@ from app.seed import seed
 
 @pytest.fixture()
 def engine():
-    eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    # 기본은 메모리 SQLite. TEST_DATABASE_URL을 주면 그 DB(예: Postgres)로 같은 테스트를 돌림
+    url = os.getenv("TEST_DATABASE_URL")
+    if url:
+        eng = db.make_engine(url)
+        SQLModel.metadata.drop_all(eng)
+    else:
+        eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     db.init_db(eng)
     with Session(eng) as s:
         seed(s)

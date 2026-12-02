@@ -1,6 +1,8 @@
 fastapi>=0.115
 uvicorn[standard]>=0.30
 sqlmodel>=0.0.22
+# Postgres(Neon) 연결 드라이버. DATABASE_URL이 postgresql://이면 사용
+psycopg[binary]>=3.2
 # 웹 푸시 알림 (선택). 없으면 알림은 서버 로그로만 찍힘
 pywebpush>=2.0
 # 테스트
