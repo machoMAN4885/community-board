@@ -40,8 +40,11 @@ const store = {
 
 const today = new Date();
 
+// HTTP 헤더에는 영문·숫자·기호(ASCII)만 넣을 수 있음. 한글 등이 섞이면 요청 자체가 실패함
+const isHeaderSafe = (s) => /^[\x21-\x7e]+$/.test(s);
+
 const state = {
-  token: store.get("fb_token") || "",
+  token: isHeaderSafe(store.get("fb_token") || "") ? store.get("fb_token") : "",
   me: store.get("fb_me") || "",
   tab: "cal",
   members: [],
@@ -62,15 +65,20 @@ class ApiError extends Error {
 }
 
 async function api(method, path, body) {
-  const res = await fetch(path, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Family-Token": state.token,
-      "X-Member-Id": state.me,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch(path, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Family-Token": state.token,
+        "X-Member-Id": state.me,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (_) {
+    throw new ApiError(0, "서버에 연결하지 못했어요. 네트워크 연결을 확인해 주세요.");
+  }
   const notified = (res.headers.get("X-Notified") || "")
     .split(",")
     .filter(Boolean);
@@ -503,6 +511,8 @@ const handlers = {
   "save-token": () => {
     const t = $("#tokenIn").value.trim();
     if (!t) return;
+    if (!isHeaderSafe(t))
+      return renderGate("비밀번호는 영문과 숫자로 되어 있어요. 단톡방 링크로 들어오거나 다시 확인해 주세요.");
     state.token = t;
     store.set("fb_token", t);
     boot();
